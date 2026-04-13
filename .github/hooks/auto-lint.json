@@ -1,0 +1,7 @@
+{
+  "name": "auto-lint",
+  "description": "Automatically run ruff check and format on file save to enforce code quality standards",
+  "event": "PostSave",
+  "command": "ruff check . && ruff format .",
+  "cwd": "workspace"
+}
