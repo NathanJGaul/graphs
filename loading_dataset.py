@@ -1,6 +1,6 @@
 from torch_geometric.datasets import TUDataset
 
-dataset = TUDataset(root='/tmp/ENZYMES', name='ENZYMES')
+dataset = TUDataset(root="/tmp/ENZYMES", name="ENZYMES")
 
 print(f"Number of graphs: {len(dataset)}")
 
