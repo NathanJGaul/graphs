@@ -13,8 +13,7 @@ Adamic-Adar(u, v) = sum_{w in N(u) ∩ N(v)} 1 / log(degree(w))
 
 Where N(u) is the set of neighbors of node u and degree(w) is the degree of node w.
 
-Shared neighbors with low degree contribute more to the score, as they are more informative
-for predicting a link between u and v.
+Shared neighbors with low degree contribute more to the score, as they are more informative for predicting a link between u and v.
 """
 
 import numpy as np
@@ -23,41 +22,20 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 from torch_geometric.datasets import Planetoid
 from torch_geometric.transforms import RandomLinkSplit
 
+from link_prediction.predictors.base_predictor import BaseHeuristicPredictor
+
 # ---
 # Core: Adamic-Adar scoring
 # ---
 
 
-class AdamicAdarPredictor:
+class AdamicAdarPredictor(BaseHeuristicPredictor):
   """
   Computes Adamic-Adar scores over a graph stored as a PyG edge_index.
 
   Builds an adjacency-list representation once, then scores arbitrary (source, target) pairs
   using batch neighbor-set intersection.
   """
-
-  def __init__(self, edge_index: torch.Tensor, num_nodes: int):
-    self.num_nodes = num_nodes
-    self.adj = self._build_adj(edge_index, num_nodes)
-    self.degrees = {node: len(neighbors) for node, neighbors in self.adj.items()}
-
-  @staticmethod
-  def _build_adj(edge_index: torch.Tensor, num_nodes: int) -> dict[int, set[int]]:
-    """
-    Convert edge_index to adjacency dict: {node: set(neighbors)}.
-
-    Args:
-        edge_index: Tensor of shape [2, num_edges].
-        num_nodes: Total number of nodes.
-    Returns:
-        Dictionary mapping each node to its neighbors.
-    """
-    adj = {i: set() for i in range(num_nodes)}
-    sources, targets = edge_index
-    for source, target in zip(sources.tolist(), targets.tolist()):
-      adj[source].add(target)
-      adj[target].add(source)  # Undirected graph
-    return adj
 
   def score_pair(self, source: int, target: int) -> float:
     """
@@ -78,33 +56,6 @@ class AdamicAdarPredictor:
       if degree > 1:  # Avoid log(1) = 0
         score += 1.0 / np.log(degree)
     return score
-
-  def score_batch(self, sources: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
-    """
-    Compute scores for batches of node pairs.
-
-    Args:
-        sources: Tensor of shape [batch_size].
-        targets: Tensor of shape [batch_size].
-    Returns:
-        Tensor of shape [batch_size] with scores.
-    """
-    scores = [
-      self.score_pair(src, tgt) for src, tgt in zip(sources.tolist(), targets.tolist())
-    ]
-    return torch.tensor(scores, dtype=torch.float)
-
-  def score_edges(self, edge_label_index: torch.Tensor) -> torch.Tensor:
-    """
-    Score candidate edges.
-
-    Args:
-        edge_label_index: Tensor of shape [2, num_edges].
-    Returns:
-        Tensor of shape [num_edges] with scores.
-    """
-    sources, targets = edge_label_index
-    return self.score_batch(sources, targets)
 
 
 # ---
