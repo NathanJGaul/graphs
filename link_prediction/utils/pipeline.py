@@ -6,7 +6,14 @@ from link_prediction.utils.data import Dataset
 from link_prediction.utils.eval import evaluate, print_metrics
 
 
-def create_splits(data: Dataset, num_val: float = 0.1, num_test: float = 0.1, is_undirected: bool = True, add_negative_train_samples: bool = True, neg_sampling_ratio: float = 1.0) -> tuple:
+def create_splits(
+  data: Dataset,
+  num_val: float = 0.1,
+  num_test: float = 0.1,
+  is_undirected: bool = True,
+  add_negative_train_samples: bool = True,
+  neg_sampling_ratio: float = 1.0,
+) -> tuple:
   """
   Split data into train, val, test.
 
@@ -35,7 +42,7 @@ def evaluate_predictor(predictor, splits: dict) -> None:
   """
   for name, split_data in splits.items():
     scores = predictor.score_edges(split_data.edge_label_index)
-    metrics = evaluate(scores, split_data.edge_label)
+    metrics = evaluate(scores, split_data.edge_label, split_data.source_nodes)
     print_metrics(name.capitalize(), metrics)
 
 
