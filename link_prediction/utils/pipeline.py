@@ -32,18 +32,23 @@ def create_splits(
   return splitter(data)
 
 
-def evaluate_predictor(predictor, splits: dict) -> None:
+def evaluate_predictor(predictor, splits: dict) -> dict:
   """
   Evaluate predictor on all splits.
 
   Args:
       predictor: Link prediction predictor instance.
       splits: Dict of split names to data objects.
+  Returns:
+      Dict mapping split name to metrics dict.
   """
+  results = {}
   for name, split_data in splits.items():
     scores = predictor.score_edges(split_data.edge_label_index)
-    metrics = evaluate(scores, split_data.edge_label, split_data.source_nodes)
+    metrics = evaluate(scores, split_data.edge_label, split_data.edge_label_index[0])
     print_metrics(name.capitalize(), metrics)
+    results[name] = metrics
+  return results
 
 
 def inspect_top_predictions(
