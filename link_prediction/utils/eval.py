@@ -50,7 +50,8 @@ def evaluate(
 
   # Ensure tensors are on the same device
   scores = scores.float()
-  labels = labels.float()
+  labels_float = labels.float()
+  labels_int = labels.long()
 
   auroc = BinaryAUROC()
   average_precision = BinaryAveragePrecision()
@@ -58,12 +59,12 @@ def evaluate(
   # Global metrics
 
   return {
-    Metric.ROC_AUC: auroc(scores, labels).item(),
-    Metric.AVERAGE_PRECISION: average_precision(scores, labels).item(),
-    Metric.HITS_AT_10: hits_at_k(scores, labels, k=10),
-    Metric.HITS_AT_50: hits_at_k(scores, labels, k=50),
-    Metric.MEAN_RECIPROCAL_RANK: mean_reciprocal_rank(scores, labels),
-    Metric.MEAN_AVERAGE_PRECISION: mean_average_precision(scores, labels, source_nodes),
+    Metric.ROC_AUC: auroc(scores, labels_int).item(),
+    Metric.AVERAGE_PRECISION: average_precision(scores, labels_int).item(),
+    Metric.HITS_AT_10: hits_at_k(scores, labels_float, k=10),
+    Metric.HITS_AT_50: hits_at_k(scores, labels_float, k=50),
+    Metric.MEAN_RECIPROCAL_RANK: mean_reciprocal_rank(scores, labels_float),
+    Metric.MEAN_AVERAGE_PRECISION: mean_average_precision(scores, labels_int, source_nodes),
   }
 
 
@@ -88,13 +89,17 @@ def hits_at_k(scores: torch.Tensor, labels: torch.Tensor, k: int) -> float:
   Args:
       scores: Predicted scores.
       labels: Binary labels (1 for positive, 0 for negative).
-      k: Number of top predictions to consider.
+      k: Number of top predictions to consider. Clamped to len(scores) if
+         the candidate set is smaller than k (e.g. on small evaluation splits).
   Returns:
       Hits@K value.
   """
-  _, indices = torch.topk(scores, k)
+  effective_k = min(k, len(scores))
+  if effective_k == 0:
+    return 0.0
+  _, indices = torch.topk(scores, effective_k)
   hits = labels[indices].sum().item()
-  return hits / k
+  return hits / k  # denominator is always the requested k, not the clamped value
 
 
 def mean_reciprocal_rank(scores: torch.Tensor, labels: torch.Tensor) -> float:
@@ -109,9 +114,12 @@ def mean_reciprocal_rank(scores: torch.Tensor, labels: torch.Tensor) -> float:
   """
   sorted_indices = torch.argsort(scores, descending=True)
   sorted_labels = labels[sorted_indices]
+  total_positives = sorted_labels.sum().item()
+  if total_positives == 0:
+    return 0.0
   ranks = torch.arange(1, len(labels) + 1)
   reciprocal_ranks = sorted_labels / ranks
-  return reciprocal_ranks.sum().item() / sorted_labels.sum().item()
+  return reciprocal_ranks.sum().item() / total_positives
 
 
 def mean_average_precision(
