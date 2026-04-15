@@ -4,8 +4,38 @@ from torch_geometric.datasets import Planetoid, WikiCS
 
 
 class DatasetName(enum.Enum):
-  CORA = "Cora"
-  WIKICS = "WikiCS"
+  """
+  Each member value is a tuple of (display_name, description, stats).
+  _value_ is set to display_name so existing code using .value is unaffected.
+
+  To add a new dataset, add a member here with its description and stats dict,
+  then handle loading in Dataset.load().
+  """
+
+  def __new__(cls, display_name: str, description: str, stats: dict | None = None):
+    obj = object.__new__(cls)
+    obj._value_ = display_name
+    obj.description = description
+    obj.stats = stats or {}
+    return obj
+
+  CORA = (
+    "Cora",
+    "A citation network of 2,708 scientific papers classified into 7 topics "
+    "(case-based reasoning, genetic algorithms, neural networks, probabilistic methods, "
+    "reinforcement learning, rule learning, and theory). Edges are citations between papers; "
+    "each node is described by a 1,433-dimensional binary bag-of-words feature vector. "
+    "A standard sparse benchmark for node classification and link prediction.",
+    {"nodes": 2_708, "edges": 5_429, "classes": 7, "node_features": 1_433},
+  )
+  WIKICS = (
+    "WikiCS",
+    "A graph of 11,701 Wikipedia articles about computer science topics, classified into "
+    "10 categories. Edges are hyperlinks between articles; node features are 300-dimensional "
+    "GloVe embeddings computed from article text. Significantly larger and denser than Cora, "
+    "making it a useful benchmark for testing scalability.",
+    {"nodes": 11_701, "edges": 216_123, "classes": 10, "node_features": 300},
+  )
 
 
 class Dataset:
@@ -27,3 +57,4 @@ class Dataset:
     else:
       raise ValueError(f"Unknown dataset: {self.name}")
     self.data = dataset[0]
+    return self
