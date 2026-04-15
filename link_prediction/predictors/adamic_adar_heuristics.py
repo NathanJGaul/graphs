@@ -29,6 +29,18 @@ class AdamicAdarPredictor(BaseHeuristicPredictor):
   using batch neighbor-set intersection.
   """
 
+  KEY = "AdamicAdar"
+  NAME = "Adamic-Adar"
+  DESCRIPTION = (
+    "Scores a candidate edge (u, v) by summing the inverse log-degree of every common "
+    "neighbor. The intuition is that a shared neighbor with a low degree is a stronger "
+    "signal than a high-degree hub: if two papers both cite a niche workshop paper, that "
+    "is more informative than both citing a textbook cited by thousands. "
+    "Introduced by Lada Adamic and Eytan Adar (2003) in the context of social-network "
+    "friend prediction."
+  )
+  FORMULA = "AA(u,v) = Σ_{w ∈ N(u)∩N(v)}  1 / log(deg(w))"
+
   def score_pair(self, source: int, target: int) -> float:
     """
     Compute Adamic-Adar score for a single pair.

@@ -23,6 +23,18 @@ class ResourceAllocationPredictor(BaseHeuristicPredictor):
   using batch neighbor-set intersection.
   """
 
+  KEY = "ResourceAllocation"
+  NAME = "Resource Allocation"
+  DESCRIPTION = (
+    "Models each common neighbor as a router that distributes one unit of "
+    "resource equally among all its neighbors. The score for (u, v) is the total "
+    "resource received at v when u sends one unit through every shared neighbor. "
+    "This is equivalent to summing 1/deg(w) over common neighbors — more aggressive "
+    "than Adamic-Adar in penalising high-degree hubs because it uses the raw reciprocal "
+    "degree rather than its logarithm. Proposed by Tao Zhou et al. (2009)."
+  )
+  FORMULA = "RA(u,v) = Σ_{w ∈ N(u)∩N(v)}  1 / deg(w)"
+
   def score_pair(self, source: int, target: int) -> float:
     """
     Compute Resource Allocation score for a single pair.

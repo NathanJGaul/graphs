@@ -17,7 +17,19 @@ class BaseHeuristicPredictor(ABC):
 
   Builds an adjacency-list representation once, then scores arbitrary (source, target) pairs
   using batch neighbor-set intersection.
+
+  Subclasses must define the following class attributes so the experiment runner
+  can export them to the dashboard automatically:
+    KEY         - short identifier used as the key in results.json (e.g. "AdamicAdar")
+    NAME        - human-readable display name (e.g. "Adamic-Adar")
+    DESCRIPTION - prose explanation of the heuristic
+    FORMULA     - mathematical formula as a Unicode string
   """
+
+  KEY: str = ""
+  NAME: str = ""
+  DESCRIPTION: str = ""
+  FORMULA: str = ""
 
   def __init__(self, edge_index: torch.Tensor, num_nodes: int):
     self.num_nodes = num_nodes
