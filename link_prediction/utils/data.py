@@ -1,6 +1,19 @@
 import enum
-
+from abc import ABC, abstractmethod
 from torch_geometric.datasets import Planetoid, WikiCS
+
+
+class BaseDataset(ABC):
+  """
+  Abstract base class for datasets.
+  """
+
+  @abstractmethod
+  def load(self):
+    """
+    Load the dataset and return a data object.
+    """
+    pass
 
 
 class DatasetName(enum.Enum):
