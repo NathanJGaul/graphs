@@ -98,35 +98,41 @@ class TestMeanReciprocalRank:
   def test_positive_at_rank_1(self):
     scores = torch.tensor([0.9, 0.1, 0.05])
     labels = torch.tensor([1.0, 0.0, 0.0])
-    assert mean_reciprocal_rank(scores, labels) == pytest.approx(1.0)
+    src = torch.zeros(3, dtype=torch.long)
+    assert mean_reciprocal_rank(scores, labels, src) == pytest.approx(1.0)
 
   def test_positive_at_rank_2(self):
     scores = torch.tensor([0.9, 0.5, 0.1])
     labels = torch.tensor([0.0, 1.0, 0.0])
-    assert mean_reciprocal_rank(scores, labels) == pytest.approx(0.5)
+    src = torch.zeros(3, dtype=torch.long)
+    assert mean_reciprocal_rank(scores, labels, src) == pytest.approx(0.5)
 
   def test_positive_at_last_rank(self):
     scores = torch.tensor([0.9, 0.5, 0.1])
     labels = torch.tensor([0.0, 0.0, 1.0])
+    src = torch.zeros(3, dtype=torch.long)
     expected = 1 / 3
-    assert mean_reciprocal_rank(scores, labels) == pytest.approx(expected, rel=1e-4)
+    assert mean_reciprocal_rank(scores, labels, src) == pytest.approx(expected, rel=1e-4)
 
   def test_two_positives_averaged(self):
-    # Rank 1 and rank 2 are positive → (1.0 + 0.5) / 2 = 0.75
-    scores = torch.tensor([0.9, 0.8, 0.1])
-    labels = torch.tensor([1.0, 1.0, 0.0])
-    assert mean_reciprocal_rank(scores, labels) == pytest.approx(0.75)
+    # Two source nodes, each with one positive at rank 1 → MRR=1.0
+    scores = torch.tensor([0.9, 0.1, 0.8, 0.2])
+    labels = torch.tensor([1.0, 0.0, 1.0, 0.0])
+    src = torch.tensor([0, 0, 1, 1], dtype=torch.long)
+    assert mean_reciprocal_rank(scores, labels, src) == pytest.approx(1.0)
 
   def test_single_element_positive(self):
     scores = torch.tensor([0.7])
     labels = torch.tensor([1.0])
-    assert mean_reciprocal_rank(scores, labels) == pytest.approx(1.0)
+    src = torch.zeros(1, dtype=torch.long)
+    assert mean_reciprocal_rank(scores, labels, src) == pytest.approx(1.0)
 
   def test_all_negative_labels_returns_zero(self):
     """When no positives exist MRR should return 0.0, not raise or return NaN."""
     scores = torch.tensor([0.9, 0.5, 0.1])
     labels = torch.tensor([0.0, 0.0, 0.0])
-    result = mean_reciprocal_rank(scores, labels)
+    src = torch.zeros(3, dtype=torch.long)
+    result = mean_reciprocal_rank(scores, labels, src)
     assert result == pytest.approx(0.0)
 
 

@@ -1,5 +1,6 @@
 import enum
 from abc import ABC, abstractmethod
+
 from torch_geometric.datasets import Planetoid, WikiCS
 
 
@@ -24,6 +25,9 @@ class DatasetName(enum.Enum):
   To add a new dataset, add a member here with its description and stats dict,
   then handle loading in Dataset.load().
   """
+
+  description: str
+  stats: dict
 
   def __new__(cls, display_name: str, description: str, stats: dict | None = None):
     obj = object.__new__(cls)
@@ -66,7 +70,7 @@ class Dataset:
     if self.name == DatasetName.CORA:
       dataset = Planetoid(root="./data/Cora", name="Cora")
     elif self.name == DatasetName.WIKICS:
-      dataset = WikiCS(root="./data/WikiCS")
+      dataset = WikiCS(root="./data/WikiCS", is_undirected=False)
     else:
       raise ValueError(f"Unknown dataset: {self.name}")
     self.data = dataset[0]

@@ -59,12 +59,14 @@ def random_graph(draw, min_nodes=2, max_nodes=20):
 
 @st.composite
 def random_score_label_pair(draw, min_size=2, max_size=50):
-  """Strategy: (scores, labels) tensors of matching length."""
+  """Strategy: (scores, labels, source_nodes) tensors of matching length."""
   n = draw(st.integers(min_size, max_size))
   scores_raw = draw(st.lists(st.floats(-10.0, 10.0, allow_nan=False, allow_infinity=False), min_size=n, max_size=n))
   n_pos = draw(st.integers(1, n - 1))
   labels_list = [1.0] * n_pos + [0.0] * (n - n_pos)
-  return torch.tensor(scores_raw), torch.tensor(labels_list)
+  n_groups = draw(st.integers(1, min(3, n)))
+  source_list = [i % n_groups for i in range(n)]
+  return torch.tensor(scores_raw), torch.tensor(labels_list), torch.tensor(source_list, dtype=torch.long)
 
 
 # ── Symmetry ──────────────────────────────────────────────────────────────────
@@ -141,7 +143,7 @@ class TestHitsAtKInvariants:
   @given(random_score_label_pair(), st.integers(1, 50))
   @settings(max_examples=200)
   def test_hits_at_k_in_unit_interval(self, score_label, k):
-    scores, labels = score_label
+    scores, labels, _ = score_label
     result = hits_at_k(scores, labels, k=k)
     assert 0.0 <= result <= 1.0, f"hits_at_k={result} outside [0,1] for k={k}"
 
@@ -149,7 +151,7 @@ class TestHitsAtKInvariants:
   @settings(max_examples=200)
   def test_hits_at_all_is_fraction_of_positives(self, score_label):
     """hits_at_k(k=len) == count(positives) / k (denominator is k, not n)."""
-    scores, labels = score_label
+    scores, labels, _ = score_label
     n = len(scores)
     result = hits_at_k(scores, labels, k=n)
     n_pos = labels.sum().item()
@@ -159,7 +161,7 @@ class TestHitsAtKInvariants:
   @given(random_score_label_pair(), st.integers(1, 50))
   @settings(max_examples=200)
   def test_hits_at_k_is_finite(self, score_label, k):
-    scores, labels = score_label
+    scores, labels, _ = score_label
     result = hits_at_k(scores, labels, k=k)
     assert math.isfinite(result)
 
@@ -170,27 +172,39 @@ class TestMRRInvariants:
   @given(random_score_label_pair())
   @settings(max_examples=200)
   def test_mrr_in_unit_interval(self, score_label):
-    scores, labels = score_label
-    result = mean_reciprocal_rank(scores, labels)
+    scores, labels, source_nodes = score_label
+    result = mean_reciprocal_rank(scores, labels, source_nodes)
     assert 0.0 <= result <= 1.0, f"MRR={result} outside [0,1]"
 
   @given(random_score_label_pair())
   @settings(max_examples=200)
   def test_mrr_is_finite(self, score_label):
-    scores, labels = score_label
-    result = mean_reciprocal_rank(scores, labels)
+    scores, labels, source_nodes = score_label
+    result = mean_reciprocal_rank(scores, labels, source_nodes)
     assert math.isfinite(result)
 
   def test_mrr_positive_at_rank_1_returns_1(self):
     """When the top-ranked item is positive and is the only positive, MRR=1."""
     scores = torch.tensor([0.9, 0.5, 0.3, 0.1])
     labels = torch.tensor([1.0, 0.0, 0.0, 0.0])
-    assert mean_reciprocal_rank(scores, labels) == pytest.approx(1.0)
+    source_nodes = torch.zeros(4, dtype=torch.long)
+    assert mean_reciprocal_rank(scores, labels, source_nodes) == pytest.approx(1.0)
 
   def test_mrr_with_no_positives_returns_zero(self):
     scores = torch.tensor([0.9, 0.5, 0.3])
     labels = torch.tensor([0.0, 0.0, 0.0])
-    assert mean_reciprocal_rank(scores, labels) == pytest.approx(0.0)
+    source_nodes = torch.zeros(3, dtype=torch.long)
+    assert mean_reciprocal_rank(scores, labels, source_nodes) == pytest.approx(0.0)
+
+  def test_mrr_per_source_ignores_cross_group_rank(self):
+    """Scores from different source nodes don't compete with each other."""
+    # Source 0: scores=[0.9,0.1] labels=[1,0] → positive at rank 1 → RR=1.0
+    # Source 1: scores=[0.8,0.3] labels=[0,1] → positive at rank 2 → RR=0.5
+    # Per-source mean = 0.75; global ranking would give a different result
+    scores = torch.tensor([0.9, 0.1, 0.8, 0.3])
+    labels = torch.tensor([1.0, 0.0, 0.0, 1.0])
+    source_nodes = torch.tensor([0, 0, 1, 1], dtype=torch.long)
+    assert mean_reciprocal_rank(scores, labels, source_nodes) == pytest.approx(0.75)
 
 
 # ── Common-neighbor count sanity ──────────────────────────────────────────────

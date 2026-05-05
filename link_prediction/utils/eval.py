@@ -63,7 +63,7 @@ def evaluate(
     Metric.AVERAGE_PRECISION: average_precision(scores, labels_int).item(),
     Metric.HITS_AT_10: hits_at_k(scores, labels_float, k=10),
     Metric.HITS_AT_50: hits_at_k(scores, labels_float, k=50),
-    Metric.MEAN_RECIPROCAL_RANK: mean_reciprocal_rank(scores, labels_float),
+    Metric.MEAN_RECIPROCAL_RANK: mean_reciprocal_rank(scores, labels_float, source_nodes),
     Metric.MEAN_AVERAGE_PRECISION: mean_average_precision(scores, labels_int, source_nodes),
   }
 
@@ -102,24 +102,35 @@ def hits_at_k(scores: torch.Tensor, labels: torch.Tensor, k: int) -> float:
   return hits / k  # denominator is always the requested k, not the clamped value
 
 
-def mean_reciprocal_rank(scores: torch.Tensor, labels: torch.Tensor) -> float:
+def mean_reciprocal_rank(
+  scores: torch.Tensor, labels: torch.Tensor, source_nodes: torch.Tensor
+) -> float:
   """
-  Compute Mean Reciprocal Rank (MRR).
+  Compute Mean Reciprocal Rank (MRR) per source node.
+
+  For each source node, candidates are ranked independently and the reciprocal
+  rank of the first (highest-ranked) positive is recorded. MRR is the mean
+  across all source nodes that have at least one positive candidate.
 
   Args:
       scores: Predicted scores.
       labels: Binary labels (1 for positive, 0 for negative).
+      source_nodes: Source node ID for each scored pair.
   Returns:
-      MRR value.
+      MRR value in [0, 1].
   """
-  sorted_indices = torch.argsort(scores, descending=True)
-  sorted_labels = labels[sorted_indices]
-  total_positives = sorted_labels.sum().item()
-  if total_positives == 0:
-    return 0.0
-  ranks = torch.arange(1, len(labels) + 1)
-  reciprocal_ranks = sorted_labels / ranks
-  return reciprocal_ranks.sum().item() / total_positives
+  reciprocal_ranks = []
+  for src in torch.unique(source_nodes):
+    mask = source_nodes == src
+    src_scores = scores[mask]
+    src_labels = labels[mask]
+    if src_labels.sum() == 0:
+      continue
+    sorted_labels = src_labels[torch.argsort(src_scores, descending=True)]
+    first_hit = (sorted_labels > 0).nonzero(as_tuple=True)[0]
+    if len(first_hit) > 0:
+      reciprocal_ranks.append(1.0 / (first_hit[0].item() + 1))
+  return sum(reciprocal_ranks) / len(reciprocal_ranks) if reciprocal_ranks else 0.0
 
 
 def mean_average_precision(

@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-04-14T23:17:09.245983+00:00",
+    "generated_at": "2026-04-21T00:37:33.347867+00:00",
     "splits": [
       "train",
       "val",
@@ -81,12 +81,12 @@
       "dataset": "Cora",
       "split": "train",
       "metrics": {
-        "ROC_AUC": 0.701634,
-        "AVERAGE_PRECISION": 0.702091,
+        "ROC_AUC": 0.702775,
+        "AVERAGE_PRECISION": 0.703797,
         "HITS_AT_10": 1.0,
         "HITS_AT_50": 1.0,
-        "MEAN_RECIPROCAL_RANK": 0.002104,
-        "MEAN_AVERAGE_PRECISION": 0.513351
+        "MEAN_RECIPROCAL_RANK": 0.99773,
+        "MEAN_AVERAGE_PRECISION": 0.509855
       }
     },
     {
@@ -94,12 +94,12 @@
       "dataset": "Cora",
       "split": "val",
       "metrics": {
-        "ROC_AUC": 0.708007,
-        "AVERAGE_PRECISION": 0.710724,
+        "ROC_AUC": 0.711011,
+        "AVERAGE_PRECISION": 0.711532,
         "HITS_AT_10": 1.0,
         "HITS_AT_50": 1.0,
-        "MEAN_RECIPROCAL_RANK": 0.012952,
-        "MEAN_AVERAGE_PRECISION": 0.484957
+        "MEAN_RECIPROCAL_RANK": 1.0,
+        "MEAN_AVERAGE_PRECISION": 0.499352
       }
     },
     {
@@ -107,12 +107,12 @@
       "dataset": "Cora",
       "split": "test",
       "metrics": {
-        "ROC_AUC": 0.67869,
-        "AVERAGE_PRECISION": 0.679217,
+        "ROC_AUC": 0.676505,
+        "AVERAGE_PRECISION": 0.678053,
         "HITS_AT_10": 1.0,
         "HITS_AT_50": 1.0,
-        "MEAN_RECIPROCAL_RANK": 0.012982,
-        "MEAN_AVERAGE_PRECISION": 0.492359
+        "MEAN_RECIPROCAL_RANK": 0.998851,
+        "MEAN_AVERAGE_PRECISION": 0.49268
       }
     },
     {
@@ -120,12 +120,12 @@
       "dataset": "Cora",
       "split": "train",
       "metrics": {
-        "ROC_AUC": 0.7016,
-        "AVERAGE_PRECISION": 0.70189,
+        "ROC_AUC": 0.702757,
+        "AVERAGE_PRECISION": 0.703694,
         "HITS_AT_10": 1.0,
         "HITS_AT_50": 1.0,
-        "MEAN_RECIPROCAL_RANK": 0.002104,
-        "MEAN_AVERAGE_PRECISION": 0.51334
+        "MEAN_RECIPROCAL_RANK": 0.99773,
+        "MEAN_AVERAGE_PRECISION": 0.509855
       }
     },
     {
@@ -133,12 +133,12 @@
       "dataset": "Cora",
       "split": "val",
       "metrics": {
-        "ROC_AUC": 0.707982,
-        "AVERAGE_PRECISION": 0.710639,
+        "ROC_AUC": 0.711011,
+        "AVERAGE_PRECISION": 0.711532,
         "HITS_AT_10": 1.0,
         "HITS_AT_50": 1.0,
-        "MEAN_RECIPROCAL_RANK": 0.012952,
-        "MEAN_AVERAGE_PRECISION": 0.484957
+        "MEAN_RECIPROCAL_RANK": 1.0,
+        "MEAN_AVERAGE_PRECISION": 0.499352
       }
     },
     {
@@ -146,12 +146,12 @@
       "dataset": "Cora",
       "split": "test",
       "metrics": {
-        "ROC_AUC": 0.67869,
-        "AVERAGE_PRECISION": 0.679217,
+        "ROC_AUC": 0.67648,
+        "AVERAGE_PRECISION": 0.677957,
         "HITS_AT_10": 1.0,
         "HITS_AT_50": 1.0,
-        "MEAN_RECIPROCAL_RANK": 0.012982,
-        "MEAN_AVERAGE_PRECISION": 0.492359
+        "MEAN_RECIPROCAL_RANK": 0.998851,
+        "MEAN_AVERAGE_PRECISION": 0.49268
       }
     },
     {
@@ -159,12 +159,12 @@
       "dataset": "WikiCS",
       "split": "train",
       "metrics": {
-        "ROC_AUC": 0.971924,
-        "AVERAGE_PRECISION": 0.974332,
+        "ROC_AUC": 0.971891,
+        "AVERAGE_PRECISION": 0.97422,
         "HITS_AT_10": 1.0,
         "HITS_AT_50": 1.0,
-        "MEAN_RECIPROCAL_RANK": 7.3e-05,
-        "MEAN_AVERAGE_PRECISION": 0.688626
+        "MEAN_RECIPROCAL_RANK": 0.970513,
+        "MEAN_AVERAGE_PRECISION": 0.688489
       }
     },
     {
@@ -172,12 +172,12 @@
       "dataset": "WikiCS",
       "split": "val",
       "metrics": {
-        "ROC_AUC": 0.968416,
-        "AVERAGE_PRECISION": 0.971319,
+        "ROC_AUC": 0.968583,
+        "AVERAGE_PRECISION": 0.971426,
         "HITS_AT_10": 1.0,
         "HITS_AT_50": 1.0,
-        "MEAN_RECIPROCAL_RANK": 0.000488,
-        "MEAN_AVERAGE_PRECISION": 0.490999
+        "MEAN_RECIPROCAL_RANK": 0.992119,
+        "MEAN_AVERAGE_PRECISION": 0.491308
       }
     },
     {
@@ -185,12 +185,12 @@
       "dataset": "WikiCS",
       "split": "test",
       "metrics": {
-        "ROC_AUC": 0.969533,
-        "AVERAGE_PRECISION": 0.972158,
+        "ROC_AUC": 0.969113,
+        "AVERAGE_PRECISION": 0.971469,
         "HITS_AT_10": 1.0,
         "HITS_AT_50": 1.0,
-        "MEAN_RECIPROCAL_RANK": 0.000488,
-        "MEAN_AVERAGE_PRECISION": 0.493736
+        "MEAN_RECIPROCAL_RANK": 0.99319,
+        "MEAN_AVERAGE_PRECISION": 0.49137
       }
     },
     {
@@ -198,12 +198,12 @@
       "dataset": "WikiCS",
       "split": "train",
       "metrics": {
-        "ROC_AUC": 0.972788,
-        "AVERAGE_PRECISION": 0.97527,
+        "ROC_AUC": 0.972732,
+        "AVERAGE_PRECISION": 0.975182,
         "HITS_AT_10": 1.0,
         "HITS_AT_50": 1.0,
-        "MEAN_RECIPROCAL_RANK": 7.3e-05,
-        "MEAN_AVERAGE_PRECISION": 0.690159
+        "MEAN_RECIPROCAL_RANK": 0.970959,
+        "MEAN_AVERAGE_PRECISION": 0.689701
       }
     },
     {
@@ -211,12 +211,12 @@
       "dataset": "WikiCS",
       "split": "val",
       "metrics": {
-        "ROC_AUC": 0.969179,
-        "AVERAGE_PRECISION": 0.97222,
+        "ROC_AUC": 0.969421,
+        "AVERAGE_PRECISION": 0.97242,
         "HITS_AT_10": 1.0,
         "HITS_AT_50": 1.0,
-        "MEAN_RECIPROCAL_RANK": 0.000488,
-        "MEAN_AVERAGE_PRECISION": 0.491282
+        "MEAN_RECIPROCAL_RANK": 0.991848,
+        "MEAN_AVERAGE_PRECISION": 0.491156
       }
     },
     {
@@ -224,12 +224,12 @@
       "dataset": "WikiCS",
       "split": "test",
       "metrics": {
-        "ROC_AUC": 0.970411,
-        "AVERAGE_PRECISION": 0.973098,
+        "ROC_AUC": 0.970064,
+        "AVERAGE_PRECISION": 0.972564,
         "HITS_AT_10": 1.0,
         "HITS_AT_50": 1.0,
-        "MEAN_RECIPROCAL_RANK": 0.000488,
-        "MEAN_AVERAGE_PRECISION": 0.493721
+        "MEAN_RECIPROCAL_RANK": 0.993641,
+        "MEAN_AVERAGE_PRECISION": 0.491672
       }
     }
   ]
