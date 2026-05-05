@@ -48,15 +48,15 @@ link_prediction/
 
 ### Step 1 — Fix existing bugs
 
-- [ ] **`utils/data.py`** — `load()` assigns `self.data` but returns `None`. Fix: `return self` at
+- [x] **`utils/data.py`** — `load()` assigns `self.data` but returns `None`. Fix: `return self` at
   the end so callers can chain `.load().data`.
-- [ ] **`utils/pipeline.py`** — `evaluate_predictor` calls `print_metrics` and returns `None`. Fix:
+- [x] **`utils/pipeline.py`** — `evaluate_predictor` calls `print_metrics` and returns `None`. Fix:
   return `dict[str, dict[Metric, float]]` keyed by split name so the experiment runner can
   accumulate results without side effects.
-- [ ] **`main.py`** — predictors list is empty. Update to instantiate both predictors and delegate
+- [x] **`main.py`** — predictors list is empty. Update to instantiate both predictors and delegate
   to the experiment runner.
 
-### Step 2 — Experiment runner
+### Step 2 — Experiment runner ✓
 
 **File:** `experiments/run_experiments.py`
 
@@ -96,7 +96,7 @@ Save the full results to `dashboard/results.json` when done.
 
 12 total rows: 2 predictors × 2 datasets × 3 splits.
 
-### Step 3 — Dashboard (`dashboard/index.html`)
+### Step 3 — Dashboard (`dashboard/index.html`) ✓
 
 A single self-contained HTML file. Loads `results.json` via `fetch()` on startup — serve
 locally with:

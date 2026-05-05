@@ -1,0 +1,236 @@
+{
+  "metadata": {
+    "generated_at": "2026-04-21T00:37:33.347867+00:00",
+    "splits": [
+      "train",
+      "val",
+      "test"
+    ],
+    "predictors": [
+      "AdamicAdar",
+      "ResourceAllocation"
+    ],
+    "datasets": [
+      "Cora",
+      "WikiCS"
+    ],
+    "predictor_info": {
+      "AdamicAdar": {
+        "name": "Adamic-Adar",
+        "description": "Scores a candidate edge (u, v) by summing the inverse log-degree of every common neighbor. The intuition is that a shared neighbor with a low degree is a stronger signal than a high-degree hub: if two papers both cite a niche workshop paper, that is more informative than both citing a textbook cited by thousands. Introduced by Lada Adamic and Eytan Adar (2003) in the context of social-network friend prediction.",
+        "formula": "AA(u,v) = \u03a3_{w \u2208 N(u)\u2229N(v)}  1 / log(deg(w))"
+      },
+      "ResourceAllocation": {
+        "name": "Resource Allocation",
+        "description": "Models each common neighbor as a router that distributes one unit of resource equally among all its neighbors. The score for (u, v) is the total resource received at v when u sends one unit through every shared neighbor. This is equivalent to summing 1/deg(w) over common neighbors \u2014 more aggressive than Adamic-Adar in penalising high-degree hubs because it uses the raw reciprocal degree rather than its logarithm. Proposed by Tao Zhou et al. (2009).",
+        "formula": "RA(u,v) = \u03a3_{w \u2208 N(u)\u2229N(v)}  1 / deg(w)"
+      }
+    },
+    "dataset_info": {
+      "Cora": {
+        "name": "Cora",
+        "description": "A citation network of 2,708 scientific papers classified into 7 topics (case-based reasoning, genetic algorithms, neural networks, probabilistic methods, reinforcement learning, rule learning, and theory). Edges are citations between papers; each node is described by a 1,433-dimensional binary bag-of-words feature vector. A standard sparse benchmark for node classification and link prediction.",
+        "stats": {
+          "nodes": 2708,
+          "edges": 5429,
+          "classes": 7,
+          "node_features": 1433
+        }
+      },
+      "WikiCS": {
+        "name": "WikiCS",
+        "description": "A graph of 11,701 Wikipedia articles about computer science topics, classified into 10 categories. Edges are hyperlinks between articles; node features are 300-dimensional GloVe embeddings computed from article text. Significantly larger and denser than Cora, making it a useful benchmark for testing scalability.",
+        "stats": {
+          "nodes": 11701,
+          "edges": 216123,
+          "classes": 10,
+          "node_features": 300
+        }
+      }
+    },
+    "metric_info": {
+      "ROC_AUC": {
+        "name": "Area Under the Receiver Operating Characteristic Curve",
+        "description": "This measures how well the model ranks positive edges above negative ones across all possible classification thresholds. Imagine sweeping a threshold from the highest score to the lowest. At each threshold, you compute the true positive rate (what fraction of real edges did you catch) and the false positive rate (what fraction of non-edges did you incorrectly flag). Plot TPR vs FPR and the area under that curve is the AUC.\n    A score of 0.5 means random guessing \u2014 the model can't distinguish real edges from fake ones. A score of 1.0 means perfect separation. The key property is that it's threshold-invariant \u2014 it tells you about ranking quality without committing to a specific decision boundary. The downside is that it can be overly optimistic when the class balance is heavily skewed, which is exactly the situation in link prediction (the number of possible non-edges vastly outnumbers actual edges)."
+      },
+      "AVERAGE_PRECISION": {
+        "name": "Average Precision (AP)",
+        "description": "This is the area under the Precision-Recall curve, which is a better fit for imbalanced problems. Precision asks \"of the pairs I predicted as links, how many actually are?\" and recall asks \"of all the real links, how many did I find?\" AP summarizes this tradeoff across all thresholds, weighting each precision value by the change in recall at that step.\n    AP is harsher than AUC because it focuses on the positive class. If your model ranks most positives highly but sprinkles a bunch of false positives among them, AUC might still look good (because the FPR denominator is huge), but AP will punish you for it. For Noteagotchi, AP is arguably the more important metric \u2014 you'd rather show the user 5 high-confidence correct links than 20 links where half are noise."
+      },
+      "HITS_AT_10": {
+        "name": "Hits@10",
+        "description": "Hits@K measures what fraction of true positive edges appear in the top K predictions. For example, Hits@10 asks: if you rank all candidate pairs by score and look at the top 10, how often is the real edge in there? This is the most operationally relevant metric for Noteagotchi because Nibbles isn't classifying every possible pair \u2014 it's surfacing a small set of suggested connections. You care about precision at the top of the ranked list, not performance across the full score distribution. Common values are K=1, 3, 10, 20.\nMean Reciprocal Rank (MRR) takes each true positive edge, finds where it ranks in the sorted candidate list, and averages 1/rank across all positives. If a true edge is ranked 1st, it contributes 1.0; ranked 5th, it contributes 0.2; ranked 100th, basically nothing. MRR rewards models that put the correct answer near the very top, which aligns with a UI where Nibbles presents its single best guess prominently and the rest are secondary. It's more granular than Hits@K because it distinguishes between ranking a true edge 2nd vs 10th, whereas Hits@10 treats both as successes."
+      },
+      "HITS_AT_50": {
+        "name": "Hits@50",
+        "description": "This measures the proportion of relevant items among the top-50 predictions. It's a simple but effective metric for evaluating ranking quality."
+      },
+      "MEAN_RECIPROCAL_RANK": {
+        "name": "Mean Reciprocal Rank (MRR)",
+        "description": "This measures the average reciprocal rank of the first relevant item found. It's a robust metric that penalizes models for finding relevant items later in the ranking."
+      },
+      "MEAN_AVERAGE_PRECISION": {
+        "name": "Mean Average Precision (MAP)",
+        "description": "This measures the average precision across all queries, providing a comprehensive evaluation of ranking quality."
+      }
+    }
+  },
+  "results": [
+    {
+      "predictor": "AdamicAdar",
+      "dataset": "Cora",
+      "split": "train",
+      "metrics": {
+        "ROC_AUC": 0.702775,
+        "AVERAGE_PRECISION": 0.703797,
+        "HITS_AT_10": 1.0,
+        "HITS_AT_50": 1.0,
+        "MEAN_RECIPROCAL_RANK": 0.99773,
+        "MEAN_AVERAGE_PRECISION": 0.509855
+      }
+    },
+    {
+      "predictor": "AdamicAdar",
+      "dataset": "Cora",
+      "split": "val",
+      "metrics": {
+        "ROC_AUC": 0.711011,
+        "AVERAGE_PRECISION": 0.711532,
+        "HITS_AT_10": 1.0,
+        "HITS_AT_50": 1.0,
+        "MEAN_RECIPROCAL_RANK": 1.0,
+        "MEAN_AVERAGE_PRECISION": 0.499352
+      }
+    },
+    {
+      "predictor": "AdamicAdar",
+      "dataset": "Cora",
+      "split": "test",
+      "metrics": {
+        "ROC_AUC": 0.676505,
+        "AVERAGE_PRECISION": 0.678053,
+        "HITS_AT_10": 1.0,
+        "HITS_AT_50": 1.0,
+        "MEAN_RECIPROCAL_RANK": 0.998851,
+        "MEAN_AVERAGE_PRECISION": 0.49268
+      }
+    },
+    {
+      "predictor": "ResourceAllocation",
+      "dataset": "Cora",
+      "split": "train",
+      "metrics": {
+        "ROC_AUC": 0.702757,
+        "AVERAGE_PRECISION": 0.703694,
+        "HITS_AT_10": 1.0,
+        "HITS_AT_50": 1.0,
+        "MEAN_RECIPROCAL_RANK": 0.99773,
+        "MEAN_AVERAGE_PRECISION": 0.509855
+      }
+    },
+    {
+      "predictor": "ResourceAllocation",
+      "dataset": "Cora",
+      "split": "val",
+      "metrics": {
+        "ROC_AUC": 0.711011,
+        "AVERAGE_PRECISION": 0.711532,
+        "HITS_AT_10": 1.0,
+        "HITS_AT_50": 1.0,
+        "MEAN_RECIPROCAL_RANK": 1.0,
+        "MEAN_AVERAGE_PRECISION": 0.499352
+      }
+    },
+    {
+      "predictor": "ResourceAllocation",
+      "dataset": "Cora",
+      "split": "test",
+      "metrics": {
+        "ROC_AUC": 0.67648,
+        "AVERAGE_PRECISION": 0.677957,
+        "HITS_AT_10": 1.0,
+        "HITS_AT_50": 1.0,
+        "MEAN_RECIPROCAL_RANK": 0.998851,
+        "MEAN_AVERAGE_PRECISION": 0.49268
+      }
+    },
+    {
+      "predictor": "AdamicAdar",
+      "dataset": "WikiCS",
+      "split": "train",
+      "metrics": {
+        "ROC_AUC": 0.971891,
+        "AVERAGE_PRECISION": 0.97422,
+        "HITS_AT_10": 1.0,
+        "HITS_AT_50": 1.0,
+        "MEAN_RECIPROCAL_RANK": 0.970513,
+        "MEAN_AVERAGE_PRECISION": 0.688489
+      }
+    },
+    {
+      "predictor": "AdamicAdar",
+      "dataset": "WikiCS",
+      "split": "val",
+      "metrics": {
+        "ROC_AUC": 0.968583,
+        "AVERAGE_PRECISION": 0.971426,
+        "HITS_AT_10": 1.0,
+        "HITS_AT_50": 1.0,
+        "MEAN_RECIPROCAL_RANK": 0.992119,
+        "MEAN_AVERAGE_PRECISION": 0.491308
+      }
+    },
+    {
+      "predictor": "AdamicAdar",
+      "dataset": "WikiCS",
+      "split": "test",
+      "metrics": {
+        "ROC_AUC": 0.969113,
+        "AVERAGE_PRECISION": 0.971469,
+        "HITS_AT_10": 1.0,
+        "HITS_AT_50": 1.0,
+        "MEAN_RECIPROCAL_RANK": 0.99319,
+        "MEAN_AVERAGE_PRECISION": 0.49137
+      }
+    },
+    {
+      "predictor": "ResourceAllocation",
+      "dataset": "WikiCS",
+      "split": "train",
+      "metrics": {
+        "ROC_AUC": 0.972732,
+        "AVERAGE_PRECISION": 0.975182,
+        "HITS_AT_10": 1.0,
+        "HITS_AT_50": 1.0,
+        "MEAN_RECIPROCAL_RANK": 0.970959,
+        "MEAN_AVERAGE_PRECISION": 0.689701
+      }
+    },
+    {
+      "predictor": "ResourceAllocation",
+      "dataset": "WikiCS",
+      "split": "val",
+      "metrics": {
+        "ROC_AUC": 0.969421,
+        "AVERAGE_PRECISION": 0.97242,
+        "HITS_AT_10": 1.0,
+        "HITS_AT_50": 1.0,
+        "MEAN_RECIPROCAL_RANK": 0.991848,
+        "MEAN_AVERAGE_PRECISION": 0.491156
+      }
+    },
+    {
+      "predictor": "ResourceAllocation",
+      "dataset": "WikiCS",
+      "split": "test",
+      "metrics": {
+        "ROC_AUC": 0.970064,
+        "AVERAGE_PRECISION": 0.972564,
+        "HITS_AT_10": 1.0,
+        "HITS_AT_50": 1.0,
+        "MEAN_RECIPROCAL_RANK": 0.993641,
+        "MEAN_AVERAGE_PRECISION": 0.491672
+      }
+    }
+  ]
+}
